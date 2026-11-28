@@ -1,0 +1,95 @@
+# ============================================================
+# ShotSutra .gitignore
+# ============================================================
+
+# ----- Python virtual environment -----
+.venv/
+
+# ----- Python bytecode / cache -----
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# ----- Dataset (~9 GB, must never be committed) -----
+dataset/
+
+# ----- Model checkpoints (~290 MB) -----
+checkpoints/
+
+# ----- Node.js dependencies -----
+frontend/node_modules/
+node_modules/
+
+# ----- Build outputs -----
+frontend/dist/
+*.egg-info/
+dist/
+build/
+
+# ----- Environment and secrets -----
+.env
+.env.*
+!.env.example
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials*.json
+service-account*.json
+
+# ----- OS generated files -----
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ----- IDE / editor -----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ----- Logs and temporary files -----
+*.log
+tmp/
+temp/
+
+# ----- Large / generated model files -----
+*.pth
+*.pt
+*.onnx
+*.h5
+*.tflite
+*.safetensors
+*.npz
+*.npy
+
+# ----- V4 generated research artifacts -----
+research_v4/runs/
+research_v4/weights/
+
+# ----- Local pytest temporary files -----
+.pytest-tmp/
+
+# ----- Local review captures and pre-edit archives -----
+docs/p11_05/screenshots/
+docs/p11_05/pre-p11_05.zip
+
+# ----- Editor and workspace backups / inspection outputs -----
+*.backup
+*.bak
+*.md.backup
+*.backup.*
+git-preview.txt
+tatus
+uv_out.log
+
+# ----- Legacy / accidental local workspace artifacts -----
+*C*ShotSutrafrontend_setup/
+tatus
+CLAUDE.md.backup
+git-preview.txt

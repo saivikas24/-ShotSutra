@@ -1,0 +1,45 @@
+.learning-hub__hero > div { margin-top:.6rem; }
+.learning-hub__chapters { position:sticky; top:0; z-index:2; display:flex; overflow-x:auto; gap:.25rem; padding:.35rem; background:var(--color-canvas); border-bottom:1px solid var(--color-divider); }
+.learning-hub__chapters a { flex:none; padding:.75rem .9rem; font-weight:600; font-size:.94rem; border-radius:var(--radius-control); color:var(--color-muted); }
+.learning-hub__chapters a:hover,.learning-hub__chapters a[aria-current] { background:var(--surface-raised); color:var(--color-highlight); }
+.learning-hub__chapters a:focus-visible { outline-offset:-2px; }
+.learning-chapters > section { padding:clamp(1.5rem,4vw,3.5rem) clamp(.85rem,3vw,2.75rem); scroll-margin-top:5rem; }
+.learning-chapters > section:nth-child(odd) { background:#0e1721; }
+.lesson-notes { display:grid; gap:.65rem; padding-left:1rem; border-left:2px solid var(--color-divider); }
+.learning-hub__card.kit-checklist { background:#152322; padding:1.25rem; margin-bottom:1.4rem; }
+.learning-hub__faq[open] summary { color:var(--color-highlight); }
+.learning-hub__faq summary:hover,.learning-hub__link:hover { color:var(--color-highlight); }
+.learning-chapters h2 { margin-bottom:.65rem; }
+.learning-hub__grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.3rem clamp(1.25rem,3vw,2.5rem); margin:1.3rem 0; }
+.learning-hub__card { min-width:0; border-top:1px solid var(--color-divider); padding:.85rem 0; display:grid; align-content:start; gap:.7rem; }
+.learning-hub__card h3 { font:650 1.2rem/1.25 var(--type-sans); letter-spacing:-.025em; }
+.learning-hub__card p,.learning-hub__card dd { font-size:1rem; line-height:1.65; max-width:60ch; }
+.learning-hub__card dt { font-size:.9rem; margin-bottom:.2rem; }
+.learning-hub__link { display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; text-underline-offset:.23em; text-decoration-color:var(--color-border); }
+.learning-hub__faq { border-top:1px solid var(--color-divider); }
+.learning-hub__faq summary { min-height:44px; padding-block:.65rem; font-weight:550; }
+.learning-hub__faq summary::marker { color:var(--color-primary); }
+@media(max-width:49rem) {
+  .learning-hub__grid { grid-template-columns:minmax(0,1fr); }
+}
+.lesson-lead { display:grid; grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr); align-items:center; gap:1.1rem 1.8rem; margin-bottom:1.4rem; }
+.lesson-visual { min-width:0; overflow:hidden; border:1px solid var(--color-divider); border-radius:var(--radius-panel); background:var(--color-surface); }
+.lesson-visual img { display:block; width:100%; height:auto; }
+.lesson-visual figcaption { padding:.5rem .75rem; color:var(--color-muted); font-size:.8rem; }
+.lesson-visual figcaption a { text-decoration:underline; text-underline-offset:.18em; }
+.lesson-visual__steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; padding:1.25rem .6rem 1rem; text-align:center; }
+.lesson-visual__steps li { display:grid; justify-items:center; align-content:start; gap:.55rem; color:var(--color-text); font-size:.83rem; }
+.lesson-visual__steps svg { color:var(--color-highlight); }
+.field-map { position:relative; min-height:clamp(14rem,25vw,22rem); margin:.6rem; border:1px solid #527361; border-radius:48%; background:#122a25; }
+.field-map__pitch { position:absolute; inset:23% 46% 33%; border:1px solid #ada68d; border-block:3px double #ada68d; background:#625a42; }
+.field-map__spot { position:absolute; transform:translateX(-50%); color:var(--color-text); font-size:.92rem; white-space:nowrap; }
+.field-map__spot::before { content:''; display:block; width:.4rem; height:.4rem; margin:0 auto .18rem; border-radius:50%; background:var(--color-highlight); }
+.field-map__spot--keeper { left:50%; top:74%; }
+.field-map__spot--slip { left:68%; top:69%; }
+.field-map__spot--point { left:83%; top:54%; }
+.field-map__spot--cover { left:78%; top:27%; }
+.field-map__spot--square { left:19%; top:54%; }
+.field-map__spot--midwicket { left:25%; top:27%; }
+@media(max-width:39.99rem) {
+  .lesson-lead { grid-template-columns:minmax(0,1fr); }
+}

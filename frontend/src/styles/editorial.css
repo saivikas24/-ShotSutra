@@ -1,0 +1,80 @@
+.editorial-heading, .guide-heading, .playbook-header { border-bottom:1px solid var(--color-divider); padding-bottom:clamp(1.4rem,3vw,2.5rem); }
+.editorial-heading h1, .guide-heading h1, .playbook-header h1 { margin:.55rem 0 .8rem; }
+.editorial-intro { font:normal clamp(1.22rem,2vw,1.75rem)/1.4 var(--type-sans); letter-spacing:-.02em; max-width:48ch; color:#d3dcd7; }
+.playbook-header { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(16rem,.75fr); align-items:center; gap:clamp(2rem,6vw,6rem); }
+.playbook-header .text-link { margin-top:.6rem; }
+.playbook-archive > div { height:clamp(10rem,17vw,15rem); background:#243028 url('../assets/home/shots/trumper-straight-drive.webp') center 30% /cover no-repeat; }
+.playbook-archive figcaption, .about-photo figcaption { padding:.4rem 0 0; color:var(--color-muted); font-size:.78rem; }
+.playbook-archive a, .about-photo a { text-decoration:underline; text-underline-offset:.22em; }
+.library-layout { display:grid; grid-template-columns:minmax(10rem,.28fr) minmax(0,1fr); gap:clamp(1.75rem,5vw,5rem); padding-top:clamp(1.4rem,3vw,2.3rem); }
+.library-categories { align-self:start; }
+.library-categories h2 { font-size:1.05rem; font-weight:650; margin-bottom:.7rem; }
+.category-links { display:grid; }
+.category-links button { display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-height:44px; text-align:left; font-size:.94rem; padding:.5rem .65rem; border-left:2px solid transparent; color:var(--color-muted); }
+.category-links button[aria-pressed=true] { color:var(--color-text); border-color:var(--color-primary); background:#12231f; }
+.category-links button:hover { color:var(--color-highlight); }
+.category-links button span:last-child { font:.8rem var(--type-sans); }
+.category-picker { display:none; }
+.library-filters { display:grid; grid-template-columns:minmax(0,1fr) minmax(9rem,.38fr); gap:.8rem; }
+.index-count { min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:.75rem; color:var(--color-muted); font:.8rem var(--type-sans); }
+.playbook-row { display:grid; grid-template-columns:minmax(8rem,.85fr) minmax(11rem,1.2fr) minmax(6rem,auto); align-items:center; gap:clamp(1rem,2.5vw,2.25rem); padding:1.05rem 0; border-top:1px solid var(--color-divider); }
+.playbook-row:hover h2 { color:var(--color-highlight); }
+.playbook-row h2, .guide-heading h1 { font-family:var(--type-sans); font-weight:400; }
+.playbook-row h2 { font-size:clamp(1.35rem,2vw,1.85rem); letter-spacing:-.035em; line-height:1.15; margin-top:.24rem; }
+.shot-family, .row-level { color:var(--color-muted); font-size:.8rem; }
+.shot-family { color:#98c9b7; } .row-level { text-align:right; }
+.row-description { font-size:.925rem; color:var(--color-muted); }
+.guide-end, .method-note, .about-sections { margin-top:var(--section-gap); border-top:1px solid var(--color-divider); padding-top:1.5rem; }
+.guide-end { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+.shot-guide { max-width:73rem; margin:auto; }
+.shot-guide > .text-link { margin-bottom:.75rem; }
+.guide-heading h1 { font-size:clamp(2.85rem,5.5vw,5.4rem); font-style:italic; letter-spacing: -.035em; }
+.guide-columns { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:clamp(2rem,6vw,5.5rem); margin-block:2rem; }
+.guide-aside { display:grid; align-content:start; gap:1.5rem; padding-left:clamp(1.2rem,3vw,2rem); border-left:1px solid var(--color-divider); }
+.guide-topic h2 { font:normal 1.55rem/1.2 var(--type-sans); }
+.execution-list { margin-top:.65rem; }
+.execution-step { display:grid; grid-template-columns:1.5rem minmax(0,1fr); gap:1rem; padding:1rem 0; border-bottom:1px solid var(--color-divider); }
+.step-number { font: .9rem/1.8 var(--type-sans); color:var(--color-primary); }
+.guide-tutorial { padding:clamp(1.2rem,3vw,2rem); border-left:2px solid var(--color-primary); background:#101c20; }
+.guide-tutorial > a { margin-left:1rem; }
+.guide-tutorial iframe { max-width:56rem; }
+.related-guides { padding:1.6rem 0; }
+.related-guides ul,.guide-links { display:flex; gap:0 1.4rem; flex-wrap:wrap; }
+.research-spread { display:grid; grid-template-columns:minmax(0,1.23fr) minmax(0,.8fr); align-items:start; gap:clamp(2rem,6vw,5rem); margin-top:2rem; }
+.method-list { counter-reset:steps; }
+.method-list li { position:relative; padding:1rem 0 1rem 2.5rem; border-bottom:1px solid var(--color-divider); counter-increment:steps; }
+.method-list li::before { content:counter(steps,decimal-leading-zero); position:absolute; left:0; top:1.2rem; font:.86rem var(--type-sans); color:var(--color-primary); }
+.method-list h3 { font-weight:650; }
+.method-list p,.benchmark > p:not(.overline),.method-note p,.about-sections p { color:var(--color-muted); margin-top:.45rem; max-width:62ch; }
+.benchmark { padding:clamp(1.25rem,2.5vw,2rem); background:#11221e; border-top:2px solid var(--color-primary); }
+.benchmark h2 { font:1.65rem/1.2 var(--type-sans); margin:.7rem 0; }
+.benchmark dl { display:flex; gap:1rem 2rem; flex-wrap:wrap; border-block:1px solid #35473f; padding:.9rem 0; margin:.85rem 0; }
+.benchmark dt { font-size:.85rem; color:#bdcdc4; }
+.benchmark dd { font:500 clamp(1.8rem,2.75vw,2.8rem)/1.3 var(--type-sans); color:var(--color-highlight); letter-spacing: -.035em; }
+.benchmark > p:not(.overline) { font-size:.93rem; }
+.method-note, .about-spread, .about-sections { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:1rem clamp(2rem,5vw,5rem); }
+.about-spread { align-items:center; }
+.about-spread .editorial-heading { border:0; }
+.about-spread .editorial-heading > p:last-child { margin-top:1rem; max-width:50ch; }
+.about-photo > div { height:clamp(15rem,25vw,22rem); background:#1d2622 url('../assets/home/hero/tendulkar-drive.webp') 50% center /cover no-repeat; }
+.about-sections .text-link, .method-note .text-link { margin-top:.5rem; }
+@media(max-width:53.99rem) {
+  .library-layout { grid-template-columns:minmax(9.5rem,.31fr) minmax(0,1fr); gap:1.5rem; }
+  .playbook-row { grid-template-columns:minmax(0,1fr) auto; gap:.3rem 1rem; }
+  .row-description { grid-area:2/1/3/-1; }
+  .row-level { grid-area:1/2; }
+  .research-spread { grid-template-columns:minmax(0,1fr) minmax(0,.85fr); gap:1.75rem; }
+}
+@media(max-width:39.99rem) {
+  .playbook-header,.library-layout,.guide-columns,.research-spread,.method-note,.about-spread,.about-sections { grid-template-columns:minmax(0,1fr); gap:1.1rem; }
+  .playbook-archive > div { height:9rem; background-position:50% 27%; }
+  .category-links { display:none; }
+  .category-picker { display:block; }
+  .library-categories { display:grid; grid-template-columns:auto minmax(8rem,1.2fr); gap:.75rem; align-items:center; }
+  .library-categories h2 { margin:0; }
+  .library-filters { grid-template-columns:minmax(0,1fr) 7.2rem; gap:.5rem; }
+  .guide-aside { padding:0; border:0; }
+  .guide-tutorial > a { margin-left:0; }
+  .about-spread .editorial-heading { padding:0; }
+  .about-photo > div { height:12.5rem; }
+}

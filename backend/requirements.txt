@@ -1,0 +1,15 @@
+# ShotSutra FastAPI V3/V4 backend runtime and auth verification
+# Observed in the Python 3.13.1 Windows environment. Select the appropriate
+# CPU or CUDA PyTorch wheels for the target machine before installing.
+fastapi==0.163.0
+uvicorn==0.54.0
+python-multipart==0.0.33
+pydantic==2.14.3
+numpy==2.5.4
+opencv-python==5.0.0.93
+torch==2.11.0
+torchvision==0.26.0
+ultralytics==8.4.220
+httpx==0.29.0
+PyJWT[crypto]==2.13.0
+pytest==9.2.0
