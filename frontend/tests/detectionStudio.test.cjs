@@ -56,6 +56,15 @@ test('The unset frontend defaults to V4 and Studio remains opt-in', async t => {
   assert.deepEqual(calls, ['/api/v4/predict', '/api/v4/predict?include_detection_studio=true']);
 });
 
+test('Studio accepts portrait source dimensions', async t => {
+  const { predictVideo } = bundle('src/services/api.ts', 'v4');
+  const portrait = { ...gallery, frames: [{ ...frame, original_width: 1080, original_height: 1920 }] };
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ ...v4, detection_studio: portrait }));
+  const reply = await predictVideo(new File(['example'], 'portrait.mp4'), new AbortController().signal,
+    true, async () => 'Bearer fixture');
+  assert.deepEqual(reply.detection_studio, portrait);
+});
+
 test('Invalid sample mapping or missing gallery retains the V4 prediction', async t => {
   const { predictVideo } = bundle('src/services/api.ts', 'v4');
   let extra = { ...gallery, samples: [...gallery.samples.slice(0, 14), { sample_index: 14, retained_index: 1 }] };

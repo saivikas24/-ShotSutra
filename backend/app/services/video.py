@@ -35,9 +35,11 @@ from pathlib import Path
 IMAGE_SIZE = 224
 FRAMES_PER_VIDEO = 16
 # Production video safety limits
-MAX_VIDEO_DURATION_SECONDS = 120
-MAX_VIDEO_WIDTH = 1920
-MAX_VIDEO_HEIGHT = 1080
+MAX_VIDEO_DURATION_SECONDS = 20
+VIDEO_DURATION_TOLERANCE_SECONDS = 0.001
+MAX_VIDEO_LONG_SIDE = 1920
+MAX_VIDEO_SHORT_SIDE = 1080
+MAX_VIDEO_PIXELS = 2_073_600
 MAX_VIDEO_FRAME_COUNT = 14_400
 
 
@@ -57,6 +59,35 @@ class VideoError(Exception):
     pass
 
 
+class VideoValidationError(VideoError):
+    """A video validation failure with a user-facing message."""
+
+
+VIDEO_DECODE_ERROR = "Could not decode the uploaded video. Try re-exporting the clip."
+
+
+def dimensions_within_limits(width: float, height: float) -> bool:
+    return (max(width, height) <= MAX_VIDEO_LONG_SIDE and min(width, height) <= MAX_VIDEO_SHORT_SIDE
+            and width * height <= MAX_VIDEO_PIXELS)
+
+
+def validate_video_dimensions(width: float, height: float) -> None:
+    if not (isfinite(width) and isfinite(height) and width >= 1 and height >= 1):
+        raise VideoValidationError("Invalid video dimensions.")
+    if not dimensions_within_limits(width, height):
+        raise VideoValidationError(
+            f"Video resolution exceeds {MAX_VIDEO_LONG_SIDE} × {MAX_VIDEO_SHORT_SIDE} pixels "
+            "in either orientation."
+        )
+
+
+def validate_video_duration(frame_count: float, fps: float) -> None:
+    if not isfinite(fps) or fps <= 0:
+        raise VideoValidationError("Invalid video frame rate. Could not verify clip duration.")
+    if frame_count / fps > MAX_VIDEO_DURATION_SECONDS + VIDEO_DURATION_TOLERANCE_SECONDS:
+        raise VideoValidationError(f"Video duration exceeds {MAX_VIDEO_DURATION_SECONDS} seconds.")
+
+
 def open_video_capture(video_path: str | Path):
     """Reject non-video headers before handing a local file to OpenCV."""
     path = Path(video_path)
@@ -74,9 +105,9 @@ def open_video_capture(video_path: str | Path):
             supported = False
         if supported:
             return cv2.VideoCapture(str(path))
-    except (OSError, cv2.error):
-        pass
-    raise VideoError("Could not open the uploaded video.")
+    except (OSError, cv2.error) as exc:
+        raise VideoValidationError(VIDEO_DECODE_ERROR) from exc
+    raise VideoValidationError("The file does not match a supported video format.")
 
 
 @dataclass(frozen=True)
@@ -176,41 +207,22 @@ def _extract_frames(video_path: str, metadata: list[SampledFrame] | None,
     cap = open_video_capture(video_path)
     try:
         if not cap.isOpened():
-            raise VideoError("Could not open the uploaded video.")
+            raise VideoValidationError(VIDEO_DECODE_ERROR)
         # Read video metadata
         width = cap.get(cv2.CAP_PROP_FRAME_WIDTH)
         height = cap.get(cv2.CAP_PROP_FRAME_HEIGHT)
         fps = cap.get(cv2.CAP_PROP_FPS)
         frame_count = cap.get(cv2.CAP_PROP_FRAME_COUNT)
 
-        # Validate frame dimensions
-        if not (isfinite(width) and isfinite(height) and width >= 1 and height >= 1):
-            raise VideoError("Invalid video dimensions.")
-
-        if width > MAX_VIDEO_WIDTH or height > MAX_VIDEO_HEIGHT:
-            raise VideoError(
-                f"Video resolution exceeds maximum allowed "
-                f"({MAX_VIDEO_WIDTH}x{MAX_VIDEO_HEIGHT})."
-            )
+        validate_video_dimensions(width, height)
 
         # Validate frame count
         if not isfinite(frame_count) or frame_count < 1:
-            raise VideoError("Video contains no readable frames.")
+            raise VideoValidationError("Video contains no readable frames.")
         if frame_count > MAX_VIDEO_FRAME_COUNT:
-            raise VideoError("Video exceeds the maximum frame count.")
+            raise VideoValidationError("Video exceeds the maximum frame count.")
+        validate_video_duration(frame_count, fps)
         total_frames = int(frame_count)
-
-        # Validate duration
-        if not isfinite(fps) or fps <= 0:
-            raise VideoError("Invalid video frame rate.")
-
-        duration = total_frames / fps
-
-        if duration > MAX_VIDEO_DURATION_SECONDS:
-            raise VideoError(
-                f"Video duration exceeds maximum allowed "
-                f"limit of {MAX_VIDEO_DURATION_SECONDS} seconds."
-            )
 
         frames = []
 
@@ -225,26 +237,13 @@ def _extract_frames(video_path: str, metadata: list[SampledFrame] | None,
             success, frame = cap.read()
 
             if not success or frame is None:
-                raise VideoError(
-                    f"Could not decode frame {source_index} "
-                    f"of {total_frames} in uploaded video."
-                )
+                raise VideoValidationError(VIDEO_DECODE_ERROR)
 
             # Validate actual decoded frame dimensions
             if frame.ndim != 3 or frame.shape[2] != 3 or frame.dtype != np.uint8:
-                raise VideoError("Decoded frame has invalid dimensions.")
+                raise VideoValidationError(VIDEO_DECODE_ERROR)
             frame_height, frame_width = frame.shape[:2]
-
-            if frame_width <= 0 or frame_height <= 0:
-                raise VideoError("Decoded frame has invalid dimensions.")
-
-            if (
-                frame_width > MAX_VIDEO_WIDTH
-                or frame_height > MAX_VIDEO_HEIGHT
-            ):
-                raise VideoError(
-                    "Decoded frame exceeds the maximum allowed resolution."
-                )
+            validate_video_dimensions(frame_width, frame_height)
 
             if min(LetterboxGeometry(frame_width, frame_height).content_xywh[2:]) <= 0:
                 raise VideoError("Sampled frame is too narrow to resize.")
@@ -259,7 +258,7 @@ def _extract_frames(video_path: str, metadata: list[SampledFrame] | None,
             frames.append(frame)
 
     except cv2.error as exc:
-        raise VideoError("Could not open the uploaded video.") from exc
+        raise VideoValidationError(VIDEO_DECODE_ERROR) from exc
     finally:
         cap.release()
 

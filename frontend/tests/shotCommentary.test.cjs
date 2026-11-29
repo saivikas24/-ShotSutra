@@ -120,8 +120,11 @@ test('Analyzer hides commentary after replacement, removal and failure, and igno
   }
   const commentary = () => find(tree(), node => node.type.name === 'ShotCommentary');
   const video = name => new File(['clip'], name);
-  const replace = name => find(tree(), node => node.type === 'input' && node.props.type === 'file')
-    .props.onChange({ currentTarget: { files: [video(name)], value: name } });
+  const replace = name => {
+    find(tree(), node => node.type === 'input' && node.props.type === 'file')
+      .props.onChange({ currentTarget: { files: [video(name)], value: name } });
+    find(tree(), node => node.type.name === 'VideoPreview').props.onValidation(null);
+  };
   const analyse = () => find(tree(), node => node.type === 'button' && node.props.className?.includes('analyzer-submit')).props.onClick();
   replace('first.mp4');
   const stale = analyse();

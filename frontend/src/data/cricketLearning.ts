@@ -1,5 +1,6 @@
 import { modelProfiles } from '../modelConfig';
-import { ALLOWED_EXTENSIONS, MAX_FILE_SIZE_BYTES } from '../utils/formatters';
+import { ALLOWED_EXTENSIONS, MAX_FILE_SIZE_MB } from '../utils/formatters';
+import { MAX_VIDEO_DURATION_SECONDS, VIDEO_RESOLUTION_LIMIT } from '../utils/videoValidation';
 
 interface Fundamental {
   title: string;
@@ -90,7 +91,7 @@ export const faqGroups = [
     { question: 'Does every delivery count towards an over?', answer: 'An over has six valid balls. A wide or no-ball adds an extra and does not count towards the six. The competition’s playing conditions may add other rules.' },
   ] },
   { title: 'Using ShotSutra', questions: [
-    { question: 'How do I analyse a clip and which formats work?', answer: `Open the Analyzer, choose or drop a ${ALLOWED_EXTENSIONS.map(format => format.toUpperCase()).join(' or ')} clip up to ${MAX_FILE_SIZE_BYTES / 2 ** 20} MiB, then select Analyse shot. The server limits clips to 120 seconds and 1920 × 1080 pixels (width × height). A supported file extension still needs decodable video content.` },
+    { question: 'How do I analyse a clip and which formats work?', answer: `Open the Analyzer, choose or drop a ${ALLOWED_EXTENSIONS.map(format => format.toUpperCase()).join(' or ')} clip up to ${MAX_FILE_SIZE_MB} MB, then select Analyse shot. The server limits clips to ${MAX_VIDEO_DURATION_SECONDS} seconds and ${VIDEO_RESOLUTION_LIMIT} pixels in either orientation. A supported file extension still needs decodable video content.` },
     { question: 'What is the difference between test accuracy and a model score?', answer: `V4’s ${modelProfiles.v4.accuracy}% held-out test accuracy is the fraction of test clips classified correctly. A model score ranks one shot class for your clip. It is uncalibrated and does not give the chance that the result is correct.` },
     { question: 'What can Detection Studio show?', answer: 'Detection Studio shows the V4 boxes, crops and available segmentation for the sampled frames when requested with a prediction. A bat box or mask may be missing. If V4 cannot find a usable batter crop, it cannot classify the clip. Try footage where the batter is clearly visible.' },
     { question: 'What does the Grad-CAM overlay mean?', answer: 'AI Vision highlights sampled regions that contributed to the model score. It cannot verify technique or tell you exactly when the bat hit the ball. Playback alignment is approximate and some samples may have little positive attribution. CPU mode supports AI Vision.' },

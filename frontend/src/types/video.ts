@@ -12,6 +12,6 @@ export interface VideoFile {
 }
 
 export interface ValidationError {
-  type: 'FORMAT' | 'SIZE' | 'CORRUPT';
+  type: 'FORMAT' | 'SIZE' | 'CORRUPT' | 'DURATION' | 'RESOLUTION';
   message: string;
 }

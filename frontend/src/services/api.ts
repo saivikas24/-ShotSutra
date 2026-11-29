@@ -8,6 +8,7 @@ import { modelApiBase, modelLabel, modelProfile, modelVersion } from '../modelCo
 import type { ExplainedFrame, ExplainResponse } from '../types/explanation';
 import type { DetectionStudioData, StudioDetection, StudioFrame, StudioImage } from '../types/detectionStudio';
 import type { ModelHealth, Prediction, PredictionEntry, PredictResponse, V4HealthResponse, V4PredictResponse } from '../types/prediction';
+import { validVideoDimensions } from '../utils/videoValidation';
 
 
 export class ApiError extends Error {
@@ -170,9 +171,15 @@ function isStudioBox(value: unknown): value is StudioDetection {
     value.xyxy.length === 4 && value.xyxy.every(Number.isFinite);
 }
 
+function hasValidSourceDimensions(value: Record<string, unknown>): value is Record<string, unknown> & {
+  original_width: number;
+  original_height: number;
+} {
+  return validVideoDimensions(value.original_width, value.original_height);
+}
+
 function isStudioFrame(value: unknown): value is StudioFrame {
-  if (!record(value) || !integerInRange(value.original_width, 1, 1920) ||
-      !integerInRange(value.original_height, 1, 1080) ||
+  if (!record(value) || !hasValidSourceDimensions(value) ||
       !Array.isArray(value.crop_xyxy) || value.crop_xyxy.length !== 4 ||
       !Array.isArray(value.crop_output_size) || value.crop_output_size.length !== 2) return false;
   const [left, top, right, bottom] = value.crop_xyxy;
@@ -206,7 +213,7 @@ function isExplainedFrame(value: unknown, index: number): value is ExplainedFram
   return record(value) && value.sample_index === index &&
     integerInRange(value.source_frame_index, 0, Number.MAX_SAFE_INTEGER) &&
     numberInRange(value.estimated_timestamp_s, 0, Number.MAX_VALUE) &&
-    integerInRange(value.original_width, 1, 1920) && integerInRange(value.original_height, 1, 1080) &&
+    hasValidSourceDimensions(value) &&
     integerInRange(value.image_width, 1, Math.min(640, value.original_width)) &&
     integerInRange(value.image_height, 1, Math.min(640, value.original_height)) &&
     isBase64Jpeg(value.original_jpeg_base64) && isBase64Jpeg(value.overlay_jpeg_base64);

@@ -113,7 +113,7 @@ The V3-only `backend/test_api.py` is an opt-in smoke test requiring a checkpoint
 ## Current limitations
 
 - FastAPI inference requires a valid Supabase user access token for prediction, explanation and model-health routes. Guest UI does not grant anonymous inference access.
-- Inference is CPU intensive and serialized per backend process. Uploads default to a maximum of 50 MiB. Video duration, frame count and resolution are limited. Upload reading has a deadline, but native decoding and inference do not have a hard process timeout.
+- Inference is CPU intensive and serialized per backend process. Uploads default to a maximum of 52.4288 MB (52,428,800 bytes). Clips can be up to 20 seconds and 1920 × 1080 pixels in either orientation. Video frame count is limited. Upload reading has a deadline, but native decoding and inference do not have a hard process timeout.
 - The API is for local development and supervised demonstrations. It has not been established as an unrestricted public service. Public release still needs access controls, host isolation and resource budgets, privacy and retention decisions, and licensing clearance.
 - The CricShot10k dataset has non-commercial research restrictions documented by its source. Rights to deploy the trained classifiers and third-party detection weights have not been established. Ultralytics licensing obligations also require review. Do not distribute clips, extracted frames or model files with this code.
 - A source release does not itself grant rights to datasets, model weights, broadcast footage, player likenesses or third-party media.

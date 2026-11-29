@@ -58,7 +58,7 @@ from backend.app.services.explainability import (
 from backend.app.services.pipeline_v4 import V4Pipeline
 from backend.app.services.detection_studio import encode_detection_studio
 from backend.app.services.explainability_v4 import render_crop_overlay
-from backend.app.services.video import FRAMES_PER_VIDEO, VideoError, preprocess_video_for_explanation
+from backend.app.services.video import FRAMES_PER_VIDEO, VideoError, VideoValidationError, preprocess_video_for_explanation
 
 # Configure logging
 logging.basicConfig(
@@ -288,7 +288,8 @@ async def _process_upload(video: UploadFile, operation, *, version: ModelVersion
             while chunk := await video.read(CHUNK_SIZE):
                 total_bytes += len(chunk)
                 if total_bytes > MAX_UPLOAD_SIZE_BYTES:
-                    raise HTTPException(413, f"File size exceeds maximum allowed limit of {MAX_UPLOAD_SIZE_MB} MB.")
+                    size_mb = f"{MAX_UPLOAD_SIZE_BYTES / 1_000_000:.6f}".rstrip("0").rstrip(".")
+                    raise HTTPException(413, f"File size exceeds the {size_mb} MB limit.")
                 output.write(chunk)
         if not total_bytes:
             raise HTTPException(400, "Uploaded video file is empty (0 bytes).")
@@ -298,6 +299,8 @@ async def _process_upload(video: UploadFile, operation, *, version: ModelVersion
         submitted = True
         future.add_done_callback(_worker_finished)
         return await asyncio.shield(future)
+    except VideoValidationError as exc:
+        raise HTTPException(400, str(exc)) from exc
     except VideoError as exc:
         if version == "v4":
             # Fixed public messages keep decoder and model details out of V4 responses.

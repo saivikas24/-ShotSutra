@@ -1,21 +1,25 @@
 import { useState, type Ref, type SyntheticEvent } from 'react';
 import { AlertTriangle, RefreshCw, X } from 'lucide-react';
-import type { VideoFile } from '../types/video';
+import type { ValidationError, VideoFile } from '../types/video';
 import { formatDuration } from '../utils/formatters';
+import { validateVideoMetadata } from '../utils/videoValidation';
 
 interface VideoPreviewProps {
   video: VideoFile;
   playerRef?: Ref<HTMLVideoElement>;
   onRemove: () => void;
   onReplace: () => void;
+  onValidation: (error: ValidationError | null) => void;
 }
 
-export function VideoPreview({ video, playerRef, onRemove, onReplace }: VideoPreviewProps) {
+export function VideoPreview({ video, playerRef, onRemove, onReplace, onValidation }: VideoPreviewProps) {
   const [metadata, setMetadata] = useState<{ duration: number; width: number; height: number } | null>(null);
   const [hasPlaybackError, setHasPlaybackError] = useState(false);
 
   const handleLoadedMetadata = ({ currentTarget }: SyntheticEvent<HTMLVideoElement>) => {
-    setMetadata({ duration: currentTarget.duration, width: currentTarget.videoWidth, height: currentTarget.videoHeight });
+    const details = { duration: currentTarget.duration, width: currentTarget.videoWidth, height: currentTarget.videoHeight };
+    setMetadata(details);
+    onValidation(validateVideoMetadata(details));
   };
 
   return (
@@ -36,7 +40,10 @@ export function VideoPreview({ video, playerRef, onRemove, onReplace }: VideoPre
             playsInline
             preload="metadata"
             onLoadedMetadata={handleLoadedMetadata}
-            onError={() => setHasPlaybackError(true)}
+            onError={() => {
+              setHasPlaybackError(true);
+              if (!metadata) onValidation(null);
+            }}
           />
         </div>
       )}

@@ -19,7 +19,7 @@ export function Footer() {
       </nav>
       <div className="footer-credits">
         <p>Developed by Saieswar, Saivikas, Deviswar Manikanta.</p>
-        <p>Special thanks to <a href="https://www.saiuniversity.edu.in/saiu-faculties/dr.-krishna-kant-singh">Dr. Krishna Kant Singh</a> of Sai University for encouraging practical, project-based learning.</p>
+        <p>Special thanks to Prof. <a href="https://www.saiuniversity.edu.in/saiu-faculties/dr.-krishna-kant-singh">Dr. Krishna Kant Singh</a>, Sai University, for encouraging practical, project-based learning.</p>
       </div>
     </PageContainer>
   </footer>;

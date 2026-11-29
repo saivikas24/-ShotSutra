@@ -59,7 +59,7 @@ test('FAQs use native disclosure controls and reflect Analyzer limits and privac
   assert.equal((markup.match(/<details/g) ?? []).length, count);
   assert.equal((markup.match(/<summary>/g) ?? []).length, count);
   assert.doesNotMatch(markup, /<details[^>]*\sopen/);
-  for (const text of ['MP4 or AVI clip up to 50 MiB', '76.45%', 'temporary upload', 'browser codec support', 'Grad-CAM']) {
+  for (const text of ['MP4 or AVI clip up to 52.4288 MB', '20 seconds', 'either orientation', '76.45%', 'temporary upload', 'browser codec support', 'Grad-CAM']) {
     assert.ok(markup.includes(text));
   }
 });

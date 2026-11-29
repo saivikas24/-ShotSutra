@@ -2,7 +2,8 @@
  * Utility functions for formatting and file validation.
  */
 
-export const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
+export const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
+export const MAX_FILE_SIZE_MB = MAX_FILE_SIZE_BYTES / 1_000_000;
 export const ALLOWED_EXTENSIONS = ['mp4', 'avi'];
 
 /**
@@ -10,7 +11,7 @@ export const ALLOWED_EXTENSIONS = ['mp4', 'avi'];
  */
 export function formatBytes(bytes: number, decimals = 1): string {
   if (bytes === 0) return '0 B';
-  const k = 1024;
+  const k = 1000;
   const dm = decimals < 0 ? 0 : decimals;
   const sizes = ['B', 'KB', 'MB', 'GB'];
   const i = Math.floor(Math.log(bytes) / Math.log(k));

@@ -9,6 +9,7 @@ import pytest
 import torch
 
 from backend.app.services import preprocessing_v4 as v4
+from backend.app.services import video
 
 
 class Boxes:
@@ -140,7 +141,7 @@ def test_sampling_decode_failures_and_explicit_cuda_arguments(decoder, monkeypat
 
 
 @pytest.mark.parametrize(("field", "value", "message"), [
-    ("fps", 0, "nominal frame rate"), ("fps", float("nan"), "nominal frame rate"),
+    ("fps", 0, "frame rate"), ("fps", float("nan"), "frame rate"),
     ("width", 2000, "resolution"), ("total", 0, "readable frames"),
     ("total", 4000, "duration"), ("reject_seek", set(range(5)), "verified source positions"),
 ])
@@ -151,6 +152,45 @@ def test_rejects_unsafe_or_unreadable_video(decoder, field, value, message):
     with pytest.raises(v4.VideoError, match=message):
         v4.V4Preprocessor(model, model, model).preprocess(path)
     model.predict.assert_not_called()
+    cap.release.assert_called_once()
+
+
+@pytest.mark.parametrize("decode", [video.extract_frames, v4._decode])
+@pytest.mark.parametrize(("width", "height"), [(1280, 720), (720, 1280), (1920, 1080), (1080, 1920)])
+def test_accepts_landscape_and_portrait_metadata_and_decoded_frames(decoder, decode, width, height):
+    path, cap, frames = decoder
+    cap.width, cap.height = width, height
+    frames[:] = [np.zeros((height, width, 3), dtype=np.uint8)]
+    assert decode(path)
+    cap.release.assert_called_once()
+
+
+@pytest.mark.parametrize("decode", [video.extract_frames, v4._decode])
+@pytest.mark.parametrize("decoded", [False, True])
+@pytest.mark.parametrize(("width", "height"), [(3840, 2160), (720, 1921), (1081, 1081)])
+def test_rejects_oversized_metadata_or_decoded_frames(decoder, decode, decoded, width, height):
+    path, cap, frames = decoder
+    if decoded:
+        frames[:] = [np.zeros((height, width, 3), dtype=np.uint8)]
+    else:
+        cap.width, cap.height = width, height
+    with pytest.raises(video.VideoValidationError, match="resolution exceeds"):
+        decode(path)
+    assert bool(cap.seeks) is decoded
+    cap.release.assert_called_once()
+
+
+@pytest.mark.parametrize("decode", [video.extract_frames, v4._decode])
+@pytest.mark.parametrize(("seconds", "accepted"), [(20, True), (20.0005, True), (20.002, False), (20.04, False)])
+def test_duration_boundary(decoder, decode, seconds, accepted):
+    path, cap, _ = decoder
+    cap.total, cap.fps = 500, 500 / seconds
+    if accepted:
+        assert decode(path)
+    else:
+        with pytest.raises(video.VideoValidationError, match="duration exceeds 20 seconds"):
+            decode(path)
+        assert not cap.seeks
     cap.release.assert_called_once()
 
 

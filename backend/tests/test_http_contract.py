@@ -137,11 +137,15 @@ def test_upload_validation(monkeypatch, service, uploads, filename, content, exp
     service.predict.assert_not_called()
 
 
-def test_invalid_video_uses_real_decoder_without_model(service, uploads):
+@pytest.mark.parametrize(("content", "detail"), [
+    (b"not a video", "The file does not match a supported video format."),
+    (b"\x00\x00\x00\x0cftypisom", "Could not decode the uploaded video. Try re-exporting the clip."),
+])
+def test_invalid_video_uses_real_decoder_without_model(service, uploads, content, detail):
     service.predict.side_effect = extract_frames
-    status, data = request("/api/predict", upload=("video", "broken.mp4", b"not a video"))
+    status, data = request("/api/predict", upload=("video", "broken.mp4", content))
     assert status == 400
-    assert data == {"detail": "Could not open the uploaded video."}
+    assert data == {"detail": detail}
     uploads.assert_called_once()
     service.predict.assert_called_once()
 

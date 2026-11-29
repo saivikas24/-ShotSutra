@@ -1,7 +1,8 @@
 import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { AlertCircle, Upload } from 'lucide-react';
 import type { ValidationError } from '../types/video';
-import { ALLOWED_EXTENSIONS, MAX_FILE_SIZE_BYTES } from '../utils/formatters';
+import { ALLOWED_EXTENSIONS, MAX_FILE_SIZE_MB } from '../utils/formatters';
+import { MAX_VIDEO_DURATION_SECONDS } from '../utils/videoValidation';
 
 interface VideoUploadProps {
   onVideoSelected: (file: File) => void;
@@ -51,7 +52,7 @@ export function VideoUpload({ onVideoSelected, error }: VideoUploadProps) {
         <div className="crease-drawing" aria-hidden="true"><i /><i /><i /></div>
         <h3>{isDragging ? 'Drop your clip here' : 'Drop your batting clip here'}</h3>
         <p id="analyzer-upload-limits" className="supporting-text">
-          {ALLOWED_EXTENSIONS.map((extension) => extension.toUpperCase()).join(' or ')} · Up to {MAX_FILE_SIZE_BYTES / (1024 * 1024)} MiB
+          {ALLOWED_EXTENSIONS.map((extension) => extension.toUpperCase()).join(' or ')} · Up to {MAX_FILE_SIZE_MB} MB and {MAX_VIDEO_DURATION_SECONDS} seconds
         </p>
         <input
           ref={fileInputRef}
@@ -75,7 +76,7 @@ export function VideoValidationBanner({ error }: { error: ValidationError | null
   return (
     <div role="alert" className="analyzer-alert">
       <AlertCircle size={19} aria-hidden="true" />
-      <div><p className="font-semibold">Video could not be selected</p><p className="supporting-text">{error.message}</p></div>
+      <div><p className="font-semibold">Check your video</p><p className="supporting-text">{error.message}</p></div>
     </div>
   );
 }

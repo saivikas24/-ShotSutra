@@ -30,8 +30,8 @@ import torch.nn.functional as F
 from torch import Tensor, nn
 
 from .inference import CLASSES
-from .video import (FRAMES_PER_VIDEO, IMAGE_SIZE, MAX_VIDEO_HEIGHT, MAX_VIDEO_WIDTH,
-                    LetterboxGeometry, SampledFrame)
+from .video import (FRAMES_PER_VIDEO, IMAGE_SIZE, LetterboxGeometry, SampledFrame,
+                    dimensions_within_limits)
 
 
 class ExplanationBusy(RuntimeError):
@@ -118,8 +118,9 @@ class ClipExplanation:
 
 def _validate_geometry(g: LetterboxGeometry):
     if (not isinstance(g, LetterboxGeometry)
-            or type(g.original_width) is not int or not 0 < g.original_width <= MAX_VIDEO_WIDTH
-            or type(g.original_height) is not int or not 0 < g.original_height <= MAX_VIDEO_HEIGHT):
+            or type(g.original_width) is not int or g.original_width < 1
+            or type(g.original_height) is not int or g.original_height < 1
+            or not dimensions_within_limits(g.original_width, g.original_height)):
         raise ValueError("Invalid source dimensions for letterbox geometry.")
     if min(g.content_xywh[2:]) <= 0:
         raise ValueError("Letterbox content rectangle is empty.")

@@ -345,6 +345,6 @@ def test_malformed_metadata_and_geometry_fail_before_forward(sample):
     for record in (None, replace(first, sample_index=False), replace(first, estimated_timestamp_s="0"),
                    replace(first, geometry=None), replace(first, geometry=video.LetterboxGeometry(0, 40)),
                    replace(first, geometry=video.LetterboxGeometry(1920, 1)),
-                   replace(first, geometry=video.LetterboxGeometry(video.MAX_VIDEO_WIDTH + 1, 40))):
+                   replace(first, geometry=video.LetterboxGeometry(video.MAX_VIDEO_LONG_SIDE + 1, 40))):
         with pytest.raises(ValueError):
             service.explain(clip, (record, *frames[1:]))

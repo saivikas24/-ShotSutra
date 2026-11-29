@@ -13,7 +13,7 @@ pytestmark = pytest.mark.usefixtures("signed_project")
 
 from backend.app import main as api
 from backend.app.models.cricshot_v4 import CLASSES
-from backend.app.services.video import VideoError
+from backend.app.services.video import VIDEO_DECODE_ERROR, VideoError, VideoValidationError, validate_video_duration
 from backend.tests.test_http_contract import exchange, uploads
 
 
@@ -178,6 +178,7 @@ def test_shared_upload_validation(services, monkeypatch, uploads, upload, status
      "No usable striker crop was detected in the video."),
     (VideoError(r"Decoder failed at C:\Private Directory\clip.avi"), 400,
      "The video could not be processed. Check its format, duration and dimensions."),
+    (VideoValidationError(VIDEO_DECODE_ERROR), 400, VIDEO_DECODE_ERROR),
     (VideoError("V4 predictor did not honor the requested device and precision."), 500,
      "An internal error occurred while processing the video."),
     (RuntimeError(r"C:\Private Directory\model.pth"), 500,
@@ -190,6 +191,16 @@ def test_prediction_errors_are_sanitized_and_upload_removed(services, monkeypatc
     mock.predict.side_effect = error
     assert asyncio.run(exchange("/api/v4/predict", upload=UPLOAD)) == (status, {"detail": detail})
     assert not api.inference_lock.locked()
+
+
+def test_duration_validation_message_reaches_v4_client(services, monkeypatch, uploads):
+    _, mock, _ = services
+    monkeypatch.setattr(api, "active_model_version", "v4")
+    monkeypatch.setattr(api, "v4_pipeline", mock)
+    mock.predict.side_effect = lambda _: validate_video_duration(501, 25)
+    assert asyncio.run(exchange("/api/v4/predict", upload=UPLOAD)) == (
+        400, {"detail": "Video duration exceeds 20 seconds."},
+    )
 
 
 def test_cancelled_v4_worker_keeps_ownership_until_exit(services, monkeypatch, uploads):

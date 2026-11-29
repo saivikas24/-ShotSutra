@@ -15,7 +15,7 @@ import { useAuth } from '../auth/AuthContext';
 import { PendingGuestSave, SavePrediction } from '../components/analyzer/AnalysisAccountActions';
 import type { VisionState } from '../components/analyzer/AiVisionPanel';
 import { formatBytes, getFileExtension } from '../utils/formatters';
-import { validateVideoFile } from '../utils/videoValidation';
+import { MAX_VIDEO_DURATION_SECONDS, validateVideoFile, VIDEO_RESOLUTION_LIMIT } from '../utils/videoValidation';
 import { TechnicalDetails } from '../components/analyzer/TechnicalDetails';
 import '../styles/analyzer.css';
 
@@ -79,6 +79,7 @@ function AuthenticatedAnalyzer({ session }: { session: () => Promise<string> }) 
 export function AnalyzerPage({ health, readiness, session }: { session: () => Promise<string>; health: ModelHealth | null; readiness: string }) {
   const [selectedVideo, setSelectedVideo] = useState<VideoFile | null>(null);
   const [validationError, setValidationError] = useState<ValidationError | null>(null);
+  const [metadataValidation, setMetadataValidation] = useState<ValidationError | 'checking' | null>(null);
   const [appState, setAppState] = useState<AppState>('idle');
   const [prediction, setPrediction] = useState<Prediction | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
@@ -147,6 +148,7 @@ export function AnalyzerPage({ health, readiness, session }: { session: () => Pr
     ownedPreviewUrl.current = video.previewUrl;
     setSelectedVideo(video);
     setValidationError(null);
+    setMetadataValidation('checking');
     setPrediction(null);
     setApiError(null);
     setAppState('idle');
@@ -160,6 +162,7 @@ export function AnalyzerPage({ health, readiness, session }: { session: () => Pr
     }
     setSelectedVideo(null);
     setValidationError(null);
+    setMetadataValidation(null);
     setPrediction(null);
     setApiError(null);
     setAppState('idle');
@@ -176,7 +179,7 @@ export function AnalyzerPage({ health, readiness, session }: { session: () => Pr
   };
 
   const handleAnalyseClick = async () => {
-    if (!selectedVideo || ownedPreviewUrl.current !== selectedVideo.previewUrl ||
+    if (!selectedVideo || metadataValidation || ownedPreviewUrl.current !== selectedVideo.previewUrl ||
         appState === 'analyzing' || predictionRequest.current || visionRequest.current) return;
 
     const generation = ++requestGeneration.current;
@@ -274,16 +277,17 @@ export function AnalyzerPage({ health, readiness, session }: { session: () => Pr
         <div className="desk-label"><h2 id="analyzer-video-title">Batting clip</h2>{selectedVideo && <span>Source video</span>}</div>
         {!selectedVideo ? <VideoUpload onVideoSelected={handleVideoSelected} error={validationError} /> : <>
           <VideoPreview key={selectedVideo.previewUrl} video={selectedVideo} playerRef={previewPlayerRef}
-            onReplace={handleReplaceClick} onRemove={handleRemoveVideo} />
-          <VideoValidationBanner error={validationError} />
+            onReplace={handleReplaceClick} onRemove={handleRemoveVideo} onValidation={setMetadataValidation} />
+          <VideoValidationBanner error={validationError ?? (metadataValidation === 'checking' ? null : metadataValidation)} />
           <div className="clip-controls">
             {modelVersion === 'v4' && <label className="detection-studio__opt-in">
               <input type="checkbox" checked={includeStudio} disabled={analyzing} onChange={e => setIncludeStudio(e.currentTarget.checked)} />
               Include Detection Studio
             </label>}
             <button type="button" className={`app-button ${hasResult ? 'app-button--secondary' : 'app-button--primary'} analyzer-submit`}
-              disabled={analyzing || vision.status === 'loading'} onClick={handleAnalyseClick}>
-              {analyzing ? <><LoaderCircle size={16} className="motion-safe:animate-spin" /> Analysing clip…</>
+              disabled={Boolean(metadataValidation) || analyzing || vision.status === 'loading'} onClick={handleAnalyseClick}>
+              {metadataValidation === 'checking' ? 'Checking video…'
+                : analyzing ? <><LoaderCircle size={16} className="motion-safe:animate-spin" /> Analysing clip…</>
                 : hasResult ? <><RefreshCw size={16} /> Re-analyse video</>
                 : appState === 'error' ? 'Retry analysis' : <><Play size={16} /> Analyse shot</>}
             </button>
@@ -295,7 +299,7 @@ export function AnalyzerPage({ health, readiness, session }: { session: () => Pr
         {!selectedVideo ? <aside className="clip-brief">
           <p className="overline">Clip preparation</p><h2>Before you upload</h2>
           <p>Choose one shot with the batter and bat clearly in view. Include the approach and follow-through.</p>
-          <dl className="record-list"><div><dt>Maximum duration</dt><dd>2 minutes</dd></div><div><dt>Maximum resolution</dt><dd>1920 × 1080</dd></div></dl>
+          <dl className="record-list"><div><dt>Maximum duration</dt><dd>{MAX_VIDEO_DURATION_SECONDS} seconds</dd></div><div><dt>Maximum resolution</dt><dd>{VIDEO_RESOLUTION_LIMIT} (either orientation)</dd></div></dl>
           <Link className="text-link" to="/shot-library">Browse the shot guides</Link>
         </aside> : <section className="prediction-desk" aria-label="Prediction">
           <div className="desk-label"><h2>Prediction</h2><span>{hasResult ? 'Complete' : analyzing ? 'Processing' : 'Awaiting result'}</span></div>

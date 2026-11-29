@@ -8,13 +8,13 @@ The following limits apply to video prediction and explanation on both model ver
 
 | Control | Default |
 | --- | --- |
-| Video file size | 50 MiB. Set `MAX_UPLOAD_SIZE_MB` to an integer from 1 to 50 to lower it. |
+| Video file size | 52.4288 MB (52,428,800 bytes) by default. `MAX_UPLOAD_SIZE_MB` accepts integers from 1 to 50, with each unit equal to 1,048,576 bytes. |
 | Entire multipart body | File limit plus 64 KiB, checked before parsing when Content-Length is present and counted while streaming. |
 | Upload receive deadline | 30 seconds total while receiving the body. Set `SHOTSUTRA_UPLOAD_TIMEOUT_SECONDS` from 1 to 300. |
 | Upload admission | One upload or model operation per process, with no inference queue. Busy requests receive HTTP 503. |
 | Rate | 12 admitted attempts per 60 seconds per client in production, 120 in development. Set `SHOTSUTRA_UPLOADS_PER_MINUTE` from 0 to 6000. Zero disables the application limiter. |
 | Rate table | `SHOTSUTRA_RATE_MAX_CLIENTS` defaults to 4096, range 1–65536. A new client is rejected once the table is full until the next window. Limited requests get HTTP 429 and Retry-After. |
-| Video metadata | Up to 1920 × 1080 pixels, 120 seconds, and 14,400 source frames. Headers and decoded samples are checked. |
+| Video metadata | Up to 1920 pixels on the long side, 1080 on the short side, 2,073,600 pixels total, 20 seconds, and 14,400 source frames. Headers and decoded samples are checked. |
 
 The limiter uses the ASGI client address and does not parse forwarded headers. At a reverse proxy, configure the server to trust forwarded addresses only from the proxy and have the proxy replace inbound forwarding headers. Without trusted forwarding, users behind the same proxy can share a limit. The in-process limit resets on restart and is not shared across replicas. Apply connection limits, upload and header timeouts, body limits, and broader rate limits at the ingress as well.
 

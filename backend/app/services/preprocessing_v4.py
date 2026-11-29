@@ -12,8 +12,8 @@ from numpy.typing import NDArray
 
 from ..models.cricshot_v4 import FRAME_COUNT, IMAGE_SIZE
 from .video import (
-    MAX_VIDEO_DURATION_SECONDS, MAX_VIDEO_FRAME_COUNT, MAX_VIDEO_HEIGHT, MAX_VIDEO_WIDTH,
-    VideoError, open_video_capture,
+    MAX_VIDEO_FRAME_COUNT, VIDEO_DECODE_ERROR, VideoError, VideoValidationError,
+    open_video_capture, validate_video_dimensions, validate_video_duration,
 )
 
 
@@ -91,11 +91,6 @@ class V4PreprocessingResult:
         return self.rgb[..., ::-1]
 
 
-def _check_dimensions(width: float, height: float) -> None:
-    if not (0 < width <= MAX_VIDEO_WIDTH and 0 < height <= MAX_VIDEO_HEIGHT):
-        raise VideoError(f"Invalid video dimensions or resolution exceeds {MAX_VIDEO_WIDTH}x{MAX_VIDEO_HEIGHT}.")
-
-
 def _decode(path: str | Path):
     if not Path(path).is_file():
         raise VideoError("Uploaded video file was not found.")
@@ -104,18 +99,15 @@ def _decode(path: str | Path):
     failures: list[DecodeFailure] = []
     try:
         if not cap.isOpened():
-            raise VideoError("Could not open the uploaded video.")
-        _check_dimensions(cap.get(cv2.CAP_PROP_FRAME_WIDTH), cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+            raise VideoValidationError(VIDEO_DECODE_ERROR)
+        validate_video_dimensions(cap.get(cv2.CAP_PROP_FRAME_WIDTH), cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
         total = cap.get(cv2.CAP_PROP_FRAME_COUNT)
         fps = cap.get(cv2.CAP_PROP_FPS)
         if not isfinite(total) or total < 1:
-            raise VideoError("Video contains no readable frames.")
+            raise VideoValidationError("Video contains no readable frames.")
         if total > MAX_VIDEO_FRAME_COUNT:
-            raise VideoError("Video exceeds the maximum frame count.")
-        if not isfinite(fps) or fps <= 0:
-            raise VideoError("Invalid nominal frame rate. Cannot verify duration or estimate timestamps.")
-        if total / fps > MAX_VIDEO_DURATION_SECONDS:
-            raise VideoError(f"Video duration exceeds {MAX_VIDEO_DURATION_SECONDS} seconds.")
+            raise VideoValidationError("Video exceeds the maximum frame count.")
+        validate_video_duration(total, fps)
 
         indices = tuple(int(index) for index in np.unique(np.linspace(0, int(total) - 1, FRAME_COUNT, dtype=int)))
         for index in indices:
@@ -130,15 +122,15 @@ def _decode(path: str | Path):
                 failures.append(DecodeFailure(index, "unverified_position"))
                 continue
             if frame.ndim != 3 or frame.shape[2] != 3 or frame.dtype != np.uint8:
-                raise VideoError("Decoded video frames must be uint8 BGR images.")
-            _check_dimensions(frame.shape[1], frame.shape[0])
+                raise VideoValidationError(VIDEO_DECODE_ERROR)
+            validate_video_dimensions(frame.shape[1], frame.shape[0])
             frames[index] = frame
     except cv2.error as exc:
-        raise VideoError("Could not open the uploaded video.") from exc
+        raise VideoValidationError(VIDEO_DECODE_ERROR) from exc
     finally:
         cap.release()
     if not frames:
-        raise VideoError("No sampled frames could be decoded at verified source positions.")
+        raise VideoValidationError("No sampled frames could be decoded at verified source positions. Try re-exporting the clip.")
     return frames, fps, indices, tuple(failures)
 
 

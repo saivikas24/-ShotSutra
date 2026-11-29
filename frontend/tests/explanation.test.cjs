@@ -47,6 +47,9 @@ for (const [version, count] of [['v3', 16], ['v4', 15]]) {
     });
     const request = () => bundled.exports.explainVideo(video, controller.signal, async () => 'Bearer fixture');
     assert.equal((await request()).frames.length, count);
+    response = { ...response, frames: frames.map(frame => ({ ...frame, original_width: 720, original_height: 1280 })) };
+    assert.equal((await request()).frames[0].original_height, 1280);
+    response = { ...response, frames };
     if (version === 'v4') {
       response = { ...response, frames: [{ ...frames[0], attribution: { ...frames[0].attribution, clip_relative_peak: 2 } }, ...frames.slice(1)] };
       await assert.rejects(request(), /invalid AI Vision response/);

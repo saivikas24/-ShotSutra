@@ -116,9 +116,9 @@ def test_non_video_header_never_reaches_native_decoder(tmp_path, monkeypatch):
     fake.write_text("Example text rather than a video.", encoding="utf-8")
     capture = Mock()
     monkeypatch.setattr(video.cv2, "VideoCapture", capture)
-    with pytest.raises(video.VideoError, match="Could not open"):
+    with pytest.raises(video.VideoError, match="supported video format"):
         video.extract_frames(fake)
-    with pytest.raises(video.VideoError, match="Could not open"):
+    with pytest.raises(video.VideoError, match="supported video format"):
         preprocessing_v4._decode(fake)
     capture.assert_not_called()
 
